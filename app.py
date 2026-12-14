@@ -1,5 +1,7 @@
 from pathlib import Path
 from html import escape
+from math import sin
+from base64 import b64encode
 
 import pandas as pd
 import plotly.express as px
@@ -26,6 +28,7 @@ st.markdown("""
 :root {color-scheme:dark;}
 .stApp, [data-testid="stAppViewContainer"] {background:#101715;color:#F2F5EE;}
 [data-testid="stHeader"] {background:rgba(16,23,21,.96);}
+/* UPDATED 1: header spacing, including Streamlit toolbar */
 .block-container {max-width:1120px;padding:5rem 2rem 3.5rem;}
 .stApp h1,.stApp h2,.stApp h3,.stApp h4 {color:#F2F5EE;letter-spacing:-.035em;}
 [data-testid="stMarkdownContainer"] p,[data-testid="stMarkdownContainer"] li {color:#D1DAD3;}
@@ -34,15 +37,20 @@ st.markdown("""
 .stApp a:hover {text-decoration:underline;}
 .site-nav {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
  padding:0 0 20px;border-bottom:1px solid #34403A;}
-.wordmark {font-size:1rem;letter-spacing:.06em;font-weight:800;color:#F2F5EE;}
+.wordmark {font-size:.82rem;letter-spacing:.13em;font-weight:700;color:#B8C4BB;}
 .navlinks {display:flex;gap:20px;flex-wrap:wrap;font-size:.9rem;}
 .navlinks a {color:#D1DAD3;}
-.hero {padding:64px 0 42px;position:relative;}
-.kicker {color:#C5E8AB;font-size:.75rem;letter-spacing:.14em;font-weight:700;text-transform:uppercase;}
-.hero h1 {font-size:clamp(2.8rem,6.8vw,5.9rem);line-height:1.01;margin:16px 0 22px;
- letter-spacing:-.062em;max-width:940px;font-weight:780;}
-.hero h1 span {color:#C5E8AB;}
-.hero p {font-size:clamp(1.02rem,1.8vw,1.22rem);line-height:1.65;max-width:730px;color:#C2CDC5;margin:0 0 24px;}
+/* UPDATED 2: compact introduction and subtle data-inspired artwork */
+.hero {padding:32px 0 26px;position:relative;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:30px;align-items:center;}
+.kicker {color:#C5E8AB;font-size:.75rem;letter-spacing:.12em;font-weight:700;text-transform:uppercase;}
+.stApp .hero h1 {font-size:clamp(2rem,4.3vw,3.45rem);line-height:1.13;margin:12px 0 5px;
+ letter-spacing:-.045em;font-weight:760;padding:0;overflow-wrap:normal;}
+.hero .tagline {color:#C5E8AB;font-size:clamp(1.13rem,2.1vw,1.65rem);font-weight:500;line-height:1.35;margin:0 0 15px;}
+.hero p {font-size:1.04rem;line-height:1.65;max-width:660px;color:#C2CDC5;margin:0 0 22px;}
+.hero-art {position:relative;min-width:0;isolation:isolate;}
+.hero-art::before {content:"";position:absolute;inset:10% 5%;z-index:-1;background:radial-gradient(ellipse,rgba(153,196,181,.13),transparent 68%);}
+.hero-art svg {width:100%;height:auto;display:block;animation:drift 9s ease-in-out infinite;}
+@keyframes drift {0%,100% {transform:translateY(0);} 50% {transform:translateY(-5px);}}
 .hero-links {display:flex;flex-wrap:wrap;gap:10px;}
 .hero-links a {display:inline-block;padding:12px 19px;border:1px solid #526459;border-radius:7px;
  font-weight:650;font-size:.92rem;color:#F2F5EE;}
@@ -56,9 +64,19 @@ st.markdown("""
 .section-intro h2 {font-size:clamp(1.8rem,4vw,2.65rem);margin:8px 0;}
 .section-intro p {color:#B8C4BB;line-height:1.65;margin:0;}
 .case-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 32px;}
+/* UPDATED 3: visual project cards with native expandable case studies */
 .case-card {display:flex;flex-direction:column;min-width:0;background:#18221D;border:1px solid #34443A;
- border-radius:12px;padding:24px;transition:border-color .18s ease;}
-.case-card:hover {border-color:#76916F;}
+ border-radius:16px;overflow:hidden;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;}
+.case-card:hover,.case-card:focus-within {border-color:#76916F;transform:translateY(-3px);box-shadow:0 12px 30px #0003;}
+.case-visual {border-bottom:1px solid #34443A;overflow:hidden;}
+.case-visual svg {display:block;width:100%;height:auto;}
+.case-content {padding:22px;display:flex;flex-direction:column;flex:1;}
+.case-detail {border-top:1px solid #34443A;margin-top:14px;padding-top:12px;}
+.case-detail summary {cursor:pointer;color:#C5E8AB;font-size:.9rem;font-weight:650;list-style-position:inside;}
+.case-detail[open] summary {margin-bottom:12px;}
+.case-detail p {margin-bottom:10px;}
+.case-detail summary:focus-visible,.stApp a:focus-visible {outline:2px solid #C5E8AB;outline-offset:4px;}
+[id] {scroll-margin-top:5rem;}
 .case-meta {font-size:.72rem;text-transform:uppercase;letter-spacing:.10em;color:#B8C4BB;font-weight:650;}
 .case-card h3 {font-size:1.55rem;line-height:1.2;margin:12px 0 14px;}
 .case-number {font-size:2rem;letter-spacing:-.045em;font-weight:750;color:#C5E8AB;line-height:1.15;}
@@ -78,6 +96,7 @@ st.markdown("""
 .about h2 {font-size:2rem;margin:8px 0 16px;}
 .about h3 {font-size:1.05rem;margin:0 0 8px;}
 .about-side {background:#18221D;border:1px solid #34443A;border-radius:12px;padding:24px;align-self:start;}
+.about-photo {display:block;width:100%;max-height:230px;object-fit:cover;border-radius:8px;margin:0 0 18px;}
 .contact {background:#C5E8AB;color:#152116;border-radius:12px;padding:30px;margin:20px 0;}
 .contact h2 {color:#152116!important;margin:0 0 10px;font-size:2rem;}
 .contact p {color:#243725!important;max-width:700px;}
@@ -91,14 +110,15 @@ st.markdown("""
 [data-testid="stDownloadButton"] button:hover {color:#C5E8AB;border-color:#C5E8AB;}
 @media(max-width:700px) {
  .block-container {padding:4.5rem 1rem 2rem;}
- .hero {padding:38px 0 30px;}
+ .hero {padding:24px 0;grid-template-columns:1fr;gap:8px;}
+ .hero-art {display:none;}
  .case-grid,.other-list,.about {grid-template-columns:1fr;}
- .case-card {padding:20px;}
+ .case-content {padding:18px;}
  .stats {gap:10px;}
  .navlinks {gap:12px;}
  .about {gap:12px;}
 }
-@media(prefers-reduced-motion:reduce) {* {transition:none!important;}}
+@media(prefers-reduced-motion:reduce) {* {transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -169,17 +189,82 @@ OTHER = [
     ("Video game market analysis", "Exploration of historical game data to support market forecasting.", f"{GITHUB}/video_game_forecasting"),
 ]
 
+# ---------------------------- UPDATED 4: Visual helpers ----------------------------
+def hero_art():
+    """Decorative artwork inspired by sound and data; not a measured signal."""
+    paths = []
+    for i in range(22):
+        paths.append(f'<path d="M 4 {48+i*4.4:.1f} C 99 {-20+i*7:.1f}, 173 {214-i*3:.1f}, 316 {46+i*5:.1f}" '
+                     f'fill="none" stroke="url(#hero-gradient)" stroke-width="1.25" opacity="{.25+i*.026:.2f}"/>')
+    dots = []
+    for i in range(15):
+        dots.append(f'<circle cx="{15+i*20}" cy="{96+sin(i*.72)*48:.1f}" r="{2.7 if i%4==0 else 1.4}" '
+                    f'fill="{["#C7A6F0", "#89C9BA", "#D0EFAB"][i%3]}" opacity=".85"/>')
+    return ('<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">'
+            '<defs><linearGradient id="hero-gradient" x1="0%" y1="0%" x2="100%" y2="100%">'
+            '<stop offset="0%" stop-color="#C7A6F0"/><stop offset="48%" stop-color="#89C9BA"/>'
+            '<stop offset="100%" stop-color="#D0EFAB"/></linearGradient></defs>'
+            + ''.join(paths+dots) + '</svg></div>')
+
+
+def case_visual(title):
+    """Preview charts use existing reported counts; no synthetic ROC or booking heatmap."""
+    bg = "#222B29"
+    body = ""
+    label = ""
+    if title == "Beats by Dre":
+        bg = "#292632"
+        label = "Low-rating rates: Studio Pro 1.0 percent; Solo 4 11.3 percent."
+        for y, name, rate in [(43, "Studio Pro", 1.0), (85, "Solo 4", 11.3)]:
+            width = rate/11.3*175
+            body += (f'<text x="20" y="{y-6}" fill="#E1D8EA" font-size="12">{name}</text>'
+                     f'<rect x="20" y="{y}" width="{width:.1f}" height="12" rx="3" fill="#BFA9DD"/>'
+                     f'<text x="{27+width:.1f}" y="{y+11}" fill="#E1D8EA" font-size="12">{rate:.1f}%</text>')
+    elif title == "Music through the years":
+        label = "Three leading artists by recorded plays: ODESZA 3482, Twenty One Pilots 1657, BRONSON 901."
+        for i, (name, count) in enumerate([("ODESZA",3482),("Twenty One Pilots",1657),("BRONSON",901)]):
+            y=27+i*31
+            body += (f'<text x="20" y="{y}" font-size="10.5" fill="#D7E5DC">{name}</text>'
+                     f'<rect x="20" y="{y+5}" width="{count/3482*186:.1f}" height="8" rx="3" fill="{ACCENT if i==0 else "#83B7A5"}"/>'
+                     f'<text x="{26+count/3482*186:.1f}" y="{y+13}" font-size="10.5" fill="#D7E5DC">{count:,}</text>')
+    elif title == "Vacation rental growth analytics":
+        bg = "#22302E"
+        label = "1488 host reservation records identified. Data preparation complete; further analysis ongoing."
+        body = ('<text x="20" y="28" fill="#DAE8E1" font-size="12">Host reservation records identified</text>'
+                '<text x="20" y="77" fill="#C2E2D2" font-size="39" font-weight="700">1,488</text>'
+                '<text x="20" y="103" font-size="11" fill="#B8C4BB">Structured data · analysis ongoing</text>')
+    else:
+        bg="#242C38"
+        label="CatBoost ROC-AUC score 0.93. Single metric, not a plotted ROC curve."
+        body=('<text x="20" y="29" fill="#D2DCE9" font-size="12">CatBoost · ROC-AUC</text>'
+              '<text x="20" y="74" fill="#C1D9F1" font-size="39" font-weight="700">0.93</text>'
+              '<rect x="20" y="91" width="240" height="8" rx="4" fill="#405268"/>'
+              '<rect x="20" y="91" width="223.2" height="8" rx="4" fill="#9FC7E8"/>')
+    return (f'<div class="case-visual"><svg viewBox="0 0 280 120" role="img" aria-label="{escape(label,quote=True)}" xmlns="http://www.w3.org/2000/svg">'
+            f'<rect width="280" height="120" fill="{bg}"/>{body}</svg></div>')
+
+
+def about_photo():
+    """Reuse the optional portrait already in the repository, without new assets."""
+    for path in (ROOT / "assets" / "about_moi.jpeg", ROOT / "about_moi.jpeg"):
+        if path.is_file():
+            data = b64encode(path.read_bytes()).decode("ascii")
+            return f'<img class="about-photo" src="data:image/jpeg;base64,{data}" alt="Gracie Schmidt" loading="lazy">'
+    return ""
+
+
 # ---------------------------- Homepage ----------------------------
-html(f'<nav class="site-nav" aria-label="Main navigation"><div class="wordmark">GRACIE SCHMIDT</div>'
-     f'<div class="navlinks"><a href="#work">Work</a><a href="#about">About</a>'
+# UPDATED 5: approved introduction; the name is the primary headline.
+html(f'<nav class="site-nav" aria-label="Main navigation"><div class="wordmark">PORTFOLIO</div>'
+     f'<div class="navlinks"><a href="#work">Work</a><a href="#evidence">Data lab</a><a href="#about">About</a>'
      f'<a href="#contact">Contact</a>{external("GitHub", GITHUB)}</div></nav>')
-html(f'<div class="hero"><div class="kicker">Data science · growth analytics · human behavior</div>'
-     '<h1>I use data to understand people.<br><span>And make better decisions.</span></h1>'
-     '<p>Hi, I’m Gracie. I spent 12 years building a wellness business before moving into data science. '
-     'Now I bring business experience, curiosity and technical skills together to investigate what drives customer behavior, '
-     'find growth opportunities and make complex problems easier to understand.</p>'
+html(f'<div class="hero"><div><div class="kicker">Data science · growth analytics · human behavior</div>'
+     '<h1>Hi, I’m Gracie Schmidt.</h1>'
+     '<div class="tagline">Curiosity, creativity &amp; data.</div>'
+     '<p>I’m a data scientist, entrepreneur, and creative thinker with 12 years of business ownership experience. '
+     'I enjoy understanding people, challenging assumptions, and figuring out how to make things work better.</p>'
      f'<div class="hero-links"><a class="primary" href="#work">Explore my work ↓</a>'
-     f'{external("View résumé", RESUME)}{external("LinkedIn", LINKEDIN)}</div></div>')
+     f'{external("View résumé", RESUME)}</div></div>{hero_art()}</div>')
 html('<div class="stats"><div><div class="stat-value">12 years</div><div class="stat-label">Business ownership</div></div>'
      '<div><div class="stat-value">90%</div><div class="stat-label">Repeat-client retention in my wellness business</div></div>'
      '<div><div class="stat-value">1,300</div><div class="stat-label">Consumer reviews analyzed for Beats by Dre</div></div></div>')
@@ -187,25 +272,33 @@ html('<div class="stats"><div><div class="stat-value">12 years</div><div class="
 section("work", "01 / Selected work", "From questions to decisions.",
         "A selection of my work across customer intelligence, behavioral analytics, business consulting and machine learning.")
 
+# UPDATED 6: compact case previews; click to reveal the evidence and recommendations.
+# Spotify is first to emphasize behavioral analytics while preserving all projects.
+featured_order = [PROJECTS[1], PROJECTS[0], PROJECTS[2], PROJECTS[3]]
 cards = []
-for p in PROJECTS:
+for p in featured_order:
     links = ''.join(external(label, url) for label, url in p["links"])
+    if p["title"] in ("Beats by Dre", "Music through the years"):
+        anchor = "beats-lab" if p["title"] == "Beats by Dre" else "spotify-lab"
+        links = f'<a href="#{anchor}">Interactive analysis ↓</a>' + links
     if not links:
         links = '<span style="color:#B8C4BB">Client data private · analysis ongoing</span>'
     cards.append(
-        f'<article class="case-card"><div class="case-meta">{escape(p["category"])}</div>'
+        f'<article class="case-card">{case_visual(p["title"])}<div class="case-content">'
+        f'<div class="case-meta">{escape(p["category"])}</div>'
         f'<h3>{escape(p["title"])}</h3><div class="case-number">{escape(p["number"])}</div>'
         f'<div class="case-measure">{escape(p["measure"])}</div>'
-        f'<p><strong>Question.</strong> {escape(p["question"])}</p>'
+        f'<p>{escape(p["question"])}</p>{tags(p["tools"])}'
+        f'<details class="case-detail"><summary>Explore project</summary>'
         f'<p><strong>Finding.</strong> {escape(p["finding"])}</p>'
-        f'<p><strong>Business relevance.</strong> {escape(p["decision"])}</p>'
-        f'{tags(p["tools"])}<div class="case-links">{links}</div></article>'
+        f'<p><strong>Business relevance.</strong> {escape(p["decision"])}</p></details>'
+        f'<div class="case-links">{links}</div></div></article>'
     )
 html('<div class="case-grid">' + ''.join(cards) + '</div>')
 
 # ---------------------------- Interactive evidence ----------------------------
 section("evidence", "02 / Explore the data", "A closer look.",
-        "Two interactive examples of how I turn data into a story. Open a case to explore the findings.")
+        "Explore the listening data and consumer review findings. Change the filters or hover over the charts for details.")
 
 
 def chart_style(fig, height=345):
@@ -217,7 +310,38 @@ def chart_style(fig, height=345):
     return fig
 
 
-with st.expander("Beats by Dre — Where does consumer trust break down?", expanded=False):
+# Existing summarized project data; this does not load personal raw streaming history.
+ARTISTS = {
+    "Overall": [("ODESZA",3482),("Twenty One Pilots",1657),("BRONSON",901),("Big Wild",760),("Bob Moses",609),("Crooked Colours",570),("MEMBA",513),("Parry Gripp",510),("PINES",481),("Linkin Park",412)],
+    "2023": [("Nine Inch Nails",19),("TOOL",6),("A Perfect Circle",5),("Panic! At The Disco",4),("Deftones",4)],
+    "2024": [("Twenty One Pilots",1045),("ODESZA",1038),("BRONSON",332),("Bob Moses",284),("Big Wild",253),("MEMBA",236),("Highly Suspect",228),("pluko",207),("Crooked Colours",204),("Chevelle",195)],
+    "2025": [("ODESZA",2072),("Parry Gripp",493),("BRONSON",462),("Big Wild",456),("Twenty One Pilots",400),("PINES",277),("Bob Moses",268),("Crooked Colours",248),("MEMBA",235),("BAYNK",190)],
+    "2026": [("ODESZA",372),("Twenty One Pilots",212),("Phantogram",207),("Linkin Park",200),("Ian Asher",155),("RÜFÜS DU SOL",139),("PLÜM",131),("Crooked Colours",118),("LEAP",116),("BRONSON",107)],
+}
+# UPDATED 7: open Spotify lab by default, with meaningful filters.
+html('<div id="spotify-lab" class="kicker">Behavioral analytics / The listening lab</div>')
+with st.expander("Spotify — What stays consistent as listening habits change?", expanded=True):
+    st.markdown("I used my own listening history to explore the relationship between music, behavior and time. This is an independent project, not work commissioned by Spotify.")
+    period_col, count_col = st.columns([2, 1])
+    with period_col:
+        period = st.selectbox("Listening period", list(ARTISTS), key="listening_period")
+    with count_col:
+        top_n = st.selectbox("Artists to display", [3, 5, 10], index=1, key="top_artists")
+    df = pd.DataFrame(ARTISTS[period], columns=["Artist", "Plays"]).nlargest(top_n, "Plays").sort_values("Plays")
+    if len(df) < top_n:
+        st.caption(f"Only {len(df)} artists are available in the summary for this period.")
+    fig = px.bar(df, x="Plays", y="Artist", orientation="h", text="Plays")
+    fig.update_traces(marker_color=[ACCENT if x == df["Plays"].max() else "#78988A" for x in df["Plays"]],
+                      texttemplate="%{x:,}", textposition="outside", cliponaxis=False)
+    fig.update_xaxes(title="Recorded plays", range=[0, df["Plays"].max()*1.24], tickformat=",")
+    fig.update_yaxes(title=None)
+    st.plotly_chart(chart_style(fig, 385), use_container_width=True, config={"displayModeBar": False})
+    st.caption("Top artists in the available summarized records, not a breakdown of all listening. Annual coverage may differ, so counts should not be interpreted as normalized year-over-year changes.")
+    st.markdown("**Product question:** Could a personalization system distinguish enduring tastes from short-term listening patterns? This analysis suggests a question to test, rather than demonstrating a production recommendation model.")
+    pdf_download("spotify_analysis.pdf", "Download Spotify analysis (PDF)", "spotify_report")
+
+html('<div id="beats-lab" class="kicker">Consumer intelligence / Product trust</div>')
+with st.expander("Beats by Dre — Where does consumer trust break down?", expanded=True):
     st.markdown("A comparison of two Beats models within the review sample. The difference is descriptive, not a causal estimate of product quality.")
     comparison = pd.DataFrame({"Product": ["Studio Pro", "Solo 4"], "Low-rating rate": [1.0, 11.3], "Reviews": [199, 300]})
     fig = px.bar(comparison, x="Low-rating rate", y="Product", orientation="h", text="Low-rating rate",
@@ -230,28 +354,6 @@ with st.expander("Beats by Dre — Where does consumer trust break down?", expan
     st.caption("Product comparison: 499 Beats reviews within the broader 1,300-review study. The 10.3-percentage-point gap is based on rounded rates.")
     st.markdown("**Recommendation:** address recurring reliability and comfort concerns, then validate the next product concept with customers before committing to a launch.")
     pdf_download("beats_analysis.pdf", "Download Beats case study (PDF)", "beats_report")
-
-# Existing summarized project data; this does not load personal raw streaming history.
-ARTISTS = {
-    "Overall": [("ODESZA",3482),("Twenty One Pilots",1657),("BRONSON",901),("Big Wild",760),("Bob Moses",609),("Crooked Colours",570),("MEMBA",513),("Parry Gripp",510),("PINES",481),("Linkin Park",412)],
-    "2023": [("Nine Inch Nails",19),("TOOL",6),("A Perfect Circle",5),("Panic! At The Disco",4),("Deftones",4)],
-    "2024": [("Twenty One Pilots",1045),("ODESZA",1038),("BRONSON",332),("Bob Moses",284),("Big Wild",253),("MEMBA",236),("Highly Suspect",228),("pluko",207),("Crooked Colours",204),("Chevelle",195)],
-    "2025": [("ODESZA",2072),("Parry Gripp",493),("BRONSON",462),("Big Wild",456),("Twenty One Pilots",400),("PINES",277),("Bob Moses",268),("Crooked Colours",248),("MEMBA",235),("BAYNK",190)],
-    "2026": [("ODESZA",372),("Twenty One Pilots",212),("Phantogram",207),("Linkin Park",200),("Ian Asher",155),("RÜFÜS DU SOL",139),("PLÜM",131),("Crooked Colours",118),("LEAP",116),("BRONSON",107)],
-}
-with st.expander("Spotify — What stays consistent as listening habits change?", expanded=False):
-    st.markdown("I used my own listening history to explore the relationship between music, behavior and time. This is an independent project, not work commissioned by Spotify.")
-    period = st.selectbox("Listening period", list(ARTISTS), key="listening_period")
-    df = pd.DataFrame(ARTISTS[period], columns=["Artist", "Plays"]).sort_values("Plays")
-    fig = px.bar(df, x="Plays", y="Artist", orientation="h", text="Plays")
-    fig.update_traces(marker_color=[ACCENT if x == df["Plays"].max() else "#78988A" for x in df["Plays"]],
-                      texttemplate="%{x:,}", textposition="outside", cliponaxis=False)
-    fig.update_xaxes(title="Recorded plays", range=[0, df["Plays"].max()*1.24], tickformat=",")
-    fig.update_yaxes(title=None)
-    st.plotly_chart(chart_style(fig, 385), use_container_width=True, config={"displayModeBar": False})
-    st.caption("Top artists in the available summarized records, not a breakdown of all listening. Annual coverage may differ, so counts should not be interpreted as normalized year-over-year changes.")
-    st.markdown("**Product question:** Could a personalization system distinguish enduring tastes from short-term listening patterns? This analysis suggests a question to test, rather than demonstrating a production recommendation model.")
-    pdf_download("spotify_analysis.pdf", "Download Spotify analysis (PDF)", "spotify_report")
 
 # ---------------------------- Additional work ----------------------------
 section("more-work", "03 / Technical breadth", "More things I’ve explored.",
@@ -271,7 +373,7 @@ html('<div class="about" id="about"><div><div class="kicker">04 / About me</div>
      'make decisions, how information is communicated, and whether an analysis actually helps someone.</p>'
      '<p>Outside work, I’m a mom of four, an outdoor enthusiast and a music lover. I’m usually listening to something, '
      'working on a creative project or finding a new puzzle to solve. I like complicated questions and useful answers.</p></div>'
-     '<div class="about-side"><h3>How I work</h3><p>Start with the question. Check the data. Challenge assumptions. '
+     '<div class="about-side">' + about_photo() + '<h3>How I work</h3><p>Start with the question. Check the data. Challenge assumptions. '
      'Make the result understandable.</p><h3>Tools & methods</h3>'
      + tags(["Python", "SQL", "Pandas", "Machine learning", "NLP", "Experimentation", "Forecasting", "Tableau", "Plotly", "Streamlit"])
      + '<h3 style="margin-top:22px">Education</h3><p>Data Science — TripleTen, 2026<br>Associate degree — Graphic Design / Psychology</p></div></div>')
