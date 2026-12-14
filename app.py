@@ -26,7 +26,7 @@ st.markdown("""
 :root {color-scheme:dark;}
 .stApp, [data-testid="stAppViewContainer"] {background:#101715;color:#F2F5EE;}
 [data-testid="stHeader"] {background:rgba(16,23,21,.96);}
-.block-container {max-width:1120px;padding:2rem 2rem 3.5rem;}
+.block-container {max-width:1120px;padding:5rem 2rem 3.5rem;}
 .stApp h1,.stApp h2,.stApp h3,.stApp h4 {color:#F2F5EE;letter-spacing:-.035em;}
 [data-testid="stMarkdownContainer"] p,[data-testid="stMarkdownContainer"] li {color:#D1DAD3;}
 [data-testid="stCaptionContainer"] p {color:#A8B3B0;}
@@ -90,7 +90,7 @@ st.markdown("""
 [data-testid="stDownloadButton"] button {background:#26362A;color:#F2F5EE;border:1px solid #637A60;}
 [data-testid="stDownloadButton"] button:hover {color:#C5E8AB;border-color:#C5E8AB;}
 @media(max-width:700px) {
- .block-container {padding:1.25rem 1rem 2rem;}
+ .block-container {padding:4.5rem 1rem 2rem;}
  .hero {padding:38px 0 30px;}
  .case-grid,.other-list,.about {grid-template-columns:1fr;}
  .case-card {padding:20px;}
