@@ -1,4 +1,4 @@
-    links = ''.join(external(label, url) for label, url in p["links"])
+links = ''.join(external(label, url) for label, url in p["links"])
     if not links:
         links = '<span style="color:#B8C4BB">Client data private · analysis ongoing</span>'
     cards.append(
