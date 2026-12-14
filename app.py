@@ -1,6 +1,6 @@
 links = ''.join(external(label, url) for label, url in p["links"])
     if not links:
-        links = '<span style="color:#B8C4BB">Client data private · analysis ongoing</span>'
+    links = '<span style="color:#B8C4BB">Client data private · analysis ongoing</span>'
     cards.append(
         f'<article class="case-card"><div class="case-meta">{escape(p["category"])}</div>'
         f'<h3>{escape(p["title"])}</h3><div class="case-number">{escape(p["number"])}</div>'
