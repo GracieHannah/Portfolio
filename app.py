@@ -368,7 +368,7 @@ html('<div class="about" id="about"><div><div class="kicker">04 / About me</div>
      '<h2>Business instinct, backed by data.</h2>'
      '<p>I didn’t take a traditional path into data science. Before learning to build predictive models, '
      'I built a business. I spent years understanding customers, managing operations, making marketing decisions '
-     'and learning firsthand what it means to be responsible for the outcome.</p>'
+     'and learning firsthand what it means to be responsible.</p>'
      '<p>My background in graphic design and psychology influences how I approach data: I care about why people '
      'make decisions, how information is communicated, and whether an analysis actually helps someone.</p>'
      '<p>Outside work, I’m a mom of four, an outdoor enthusiast and a music lover. I’m usually listening to something, '
